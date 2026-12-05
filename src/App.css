@@ -93,7 +93,7 @@ a{color:inherit;text-decoration:none}
   background:radial-gradient(circle at 50% 35%,rgba(41,255,122,.22),transparent 70%)}
 .who__pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;
   -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent);
-  filter:saturate(.8) contrast(1.05)}
+  filter:grayscale(1) contrast(1.1)}
 .who__h{color:var(--acc);font-size:13px;letter-spacing:.18em;margin:0 0 6px}
 .who__txt{color:var(--mut);line-height:1.7;font-size:14.5px;margin:18px 0 0;max-width:52ch}
 @media(max-width:700px){.who{grid-template-columns:1fr}.who__pic{max-width:280px}}
