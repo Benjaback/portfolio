@@ -43,6 +43,11 @@ export default function Intro() {
     return sessionStorage.getItem("introVista") !== "1";
   });
 
+  // cuando la intro se cierra (o no se muestra) arranca la entrada del hero
+  useEffect(() => {
+    if (!on) document.documentElement.classList.add("intro-fin");
+  }, [on]);
+
   useEffect(() => {
     if (!on) return;
     sessionStorage.setItem("introVista", "1");
