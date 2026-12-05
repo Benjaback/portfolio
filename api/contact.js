@@ -23,11 +23,24 @@ function limitado(ip) {
 const esc = (s) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// Solo acepta envios hechos desde la propia pagina: el Origin del navegador tiene que
+// coincidir con el host donde corre la funcion (sirve igual para produccion y previews).
+function origenValido(req) {
+  const origin = req.headers.origin;
+  if (!origin) return false;
+  let host;
+  try { host = new URL(origin).host; } catch { return false; }
+  const propio = String(req.headers["x-forwarded-host"] || req.headers.host || "");
+  return host === propio || /^localhost(:\d+)?$/.test(host);
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Método no permitido" });
   }
+
+  if (!origenValido(req)) return res.status(403).json({ error: "Origen no permitido." });
 
   let body = req.body || {};
   if (typeof body === "string") {
