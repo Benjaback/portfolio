@@ -1,0 +1,102 @@
+import { useState } from "react";
+
+/* Seccion de contacto: datos + redes a la izquierda, formulario a la derecha.
+   El formulario no tiene backend: arma un mail con los datos y abre la app de correo. */
+
+export const CONTACTO = {
+  email: "benjaminvillnueva234@gmail.com",
+  ubicacion: "Salta, Argentina",
+  github: "https://github.com/Benjaback",
+  linkedin: "https://www.linkedin.com/in/benjamin-villanueva-627629267/",
+  instagram: "https://www.instagram.com/benja_2394",
+};
+
+const Ico = {
+  mail: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="5" width="18" height="14" rx="1" /><path d="m3 7 9 6 9-6" /></svg>
+  ),
+  pin: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="9" r="2.5" /></svg>
+  ),
+  insta: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none" /></svg>
+  ),
+  send: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 3 10 14" /><path d="m21 3-7 18-4-7-7-4 18-7Z" /></svg>
+  ),
+};
+
+export function Redes({ className = "" }) {
+  return (
+    <div className={`redes ${className}`}>
+      <a href={CONTACTO.github} target="_blank" rel="noreferrer" aria-label="GitHub"><i className="devicon-github-original" /></a>
+      <a href={CONTACTO.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><i className="devicon-linkedin-plain" /></a>
+      <a href={CONTACTO.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">{Ico.insta}</a>
+    </div>
+  );
+}
+
+export default function Contacto() {
+  const [enviado, setEnviado] = useState(false);
+
+  const enviar = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const asunto = f.get("asunto") || "Contacto desde el portfolio";
+    const cuerpo = `${f.get("mensaje")}\n\n${f.get("nombre")} (${f.get("email")})`;
+    window.location.href = `mailto:${CONTACTO.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+    setEnviado(true);
+  };
+
+  return (
+    <div className="contacto">
+      <div className="contacto__info">
+        <p className="contacto__eyebrow mono">hablemos</p>
+        <h2 className="display">Trabajemos juntos</h2>
+        <p className="contacto__txt">
+          ¿Tenés un proyecto en mente o una propuesta de trabajo? Escribime y lo charlamos.
+        </p>
+        <ul className="contacto__datos">
+          <li>
+            <span className="contacto__ico">{Ico.mail}</span>
+            <div><small className="mono">Email</small><a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a></div>
+          </li>
+          <li>
+            <span className="contacto__ico">{Ico.pin}</span>
+            <div><small className="mono">Ubicación</small><span>{CONTACTO.ubicacion}</span></div>
+          </li>
+        </ul>
+        <small className="contacto__seguime mono">Seguime</small>
+        <Redes />
+      </div>
+
+      <form className="form" onSubmit={enviar}>
+        <h3 className="display">Enviame un mensaje</h3>
+        <div className="form__row">
+          <label className="form__campo">
+            <span className="mono">Tu nombre</span>
+            <input name="nombre" required autoComplete="name" placeholder="Juan Pérez" />
+          </label>
+          <label className="form__campo">
+            <span className="mono">Email</span>
+            <input name="email" type="email" required autoComplete="email" placeholder="juan@ejemplo.com" />
+          </label>
+        </div>
+        <label className="form__campo">
+          <span className="mono">Asunto</span>
+          <input name="asunto" placeholder="Consulta por un proyecto" />
+        </label>
+        <label className="form__campo">
+          <span className="mono">Mensaje</span>
+          <textarea name="mensaje" required rows="5" placeholder="Contame tu proyecto o idea..." />
+        </label>
+        <button className="form__btn mono" type="submit">{Ico.send} ENVIAR MENSAJE</button>
+        {enviado && (
+          <p className="form__ok mono" role="status">
+            Se abrió tu app de correo con el mensaje listo. Si no se abrió, escribime a {CONTACTO.email}.
+          </p>
+        )}
+      </form>
+    </div>
+  );
+}

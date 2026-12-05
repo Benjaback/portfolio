@@ -4,6 +4,7 @@ import yo from "./perfil.jpg";
 import Intro from "./Intro";
 import Musica from "./Musica";
 import HeroFondo from "./HeroFondo";
+import Contacto, { Redes } from "./Contacto";
 
 const GH = "https://github.com/Benjaback";
 
@@ -86,6 +87,7 @@ const PROYECTOS = [
     tag: "Proyecto final de carrera",
     desc: "Sistema web para gestionar stock, ventas y turnos, con el ORM de Django y persistencia en MySQL.",
     stack: "Django · Python · MySQL",
+    img: "/proyectos/almacanina.jpg",
     code: `${GH}/Almacanina`,
   },
   {
@@ -93,6 +95,8 @@ const PROYECTOS = [
     tag: "Proyecto final de carrera",
     desc: "App móvil complementaria de AlmaCanina, pensada para el usuario final, con Firebase como backend.",
     stack: "React Native · Expo · Firebase",
+    img: "/proyectos/almacanina-mobile.jpg",
+    movil: true,
     code: `${GH}/AlmacaninaMobile`,
   },
 ];
@@ -242,6 +246,32 @@ function useTilt() {
   }, []);
 }
 
+const LINKS = [["#quien", "quién soy"], ["#skills", "skills"], ["#proyectos", "proyectos"], ["#contacto", "contacto"]];
+
+function Nav() {
+  const [abierto, setAbierto] = useState(false);
+  useEffect(() => {
+    if (!abierto) return;
+    const esc = (e) => e.key === "Escape" && setAbierto(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [abierto]);
+  const cerrar = () => setAbierto(false);
+  return (
+    <nav className={`nav mono${abierto ? " is-open" : ""}`}>
+      <a className="nav__mark" href="#inicio" onClick={cerrar}>D4R10<i>_</i></a>
+      <div className="nav__links" id="menu">
+        {LINKS.map(([h, t]) => <a key={h} href={h} onClick={cerrar}>{t}</a>)}
+      </div>
+      <a className="btn btn--p btn--sm nav__cta" href="#contacto" onClick={cerrar}>CONTACTAME</a>
+      <button type="button" className="nav__burger" aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+        aria-expanded={abierto} aria-controls="menu" onClick={() => setAbierto(!abierto)}>
+        <span /><span /><span />
+      </button>
+    </nav>
+  );
+}
+
 export default function App() {
   useCursor();
   useTilt();
@@ -252,16 +282,7 @@ export default function App() {
       <div className="scan" aria-hidden="true" />
       <Musica />
 
-      <nav className="nav mono">
-        <a className="nav__mark" href="#inicio">D4R10<i>_</i></a>
-        <div className="nav__links">
-          <a href="#quien">quién soy</a>
-          <a href="#skills">skills</a>
-          <a href="#proyectos">proyectos</a>
-          <a href="#contacto">contacto</a>
-        </div>
-        <a className="btn btn--p btn--sm" href="#contacto">CONTACTAME</a>
-      </nav>
+      <Nav />
 
       <header className="hero" id="inicio">
         <HeroFondo />
@@ -322,7 +343,8 @@ export default function App() {
             {PROYECTOS.map((p) => (
               <Panel key={p.nombre} className="panel--proj tilt">
                 {p.img && (
-                  <a className="proj__img" href={p.demo} target="_blank" rel="noreferrer" tabIndex={-1}>
+                  <a className={`proj__img${p.movil ? " proj__img--movil" : ""}`} href={p.demo || p.code}
+                    target="_blank" rel="noreferrer" tabIndex={-1}>
                     <img src={p.img} alt={`Captura de ${p.nombre}`} loading="lazy" />
                   </a>
                 )}
@@ -344,21 +366,14 @@ export default function App() {
         </section>
 
         <section id="contacto">
-          <h2 className="display center">Hablemos</h2>
-          <Panel className="panel--contact">
-            <p className="mono out">
-              <b>$</b> Si tenés un proyecto en mente, escribime y lo charlamos.
-            </p>
-            <div className="cta mono">
-              <a className="btn btn--p" href={GH} target="_blank" rel="noreferrer">GITHUB</a>
-            </div>
-          </Panel>
+          <Contacto />
         </section>
       </main>
 
-      <footer className="mono">
+      <footer className="foot mono">
         <span className="nav__mark">D4R10<i>_</i></span>
-        <span>DARÍO VILLANUEVA - 2026</span>
+        <span className="foot__copy">© 2026 Darío Benjamín Villanueva</span>
+        <Redes className="redes--sm" />
       </footer>
     </>
   );
