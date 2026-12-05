@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 /* Seccion de contacto: datos + redes a la izquierda, formulario a la derecha.
-   El formulario no tiene backend: arma un mail con los datos y abre la app de correo. */
+   El formulario manda los datos a /api/contact (funcion serverless en Vercel, ver api/contact.js). */
 
 export const CONTACTO = {
   email: "benjaminvillnueva234@gmail.com",
@@ -37,15 +37,28 @@ export function Redes({ className = "" }) {
 }
 
 export default function Contacto() {
-  const [enviado, setEnviado] = useState(false);
+  const [estado, setEstado] = useState("idle"); // idle | enviando | ok | error
+  const [error, setError] = useState("");
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const asunto = f.get("asunto") || "Contacto desde el portfolio";
-    const cuerpo = `${f.get("mensaje")}\n\n${f.get("nombre")} (${f.get("email")})`;
-    window.location.href = `mailto:${CONTACTO.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-    setEnviado(true);
+    const form = e.currentTarget;
+    setEstado("enviando");
+    setError("");
+    try {
+      const r = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || "No se pudo enviar el mensaje.");
+      form.reset();
+      setEstado("ok");
+    } catch (err) {
+      setError(err.message);
+      setEstado("error");
+    }
   };
 
   return (
@@ -90,10 +103,16 @@ export default function Contacto() {
           <span className="mono">Mensaje</span>
           <textarea name="mensaje" required rows="5" placeholder="Contame tu proyecto o idea..." />
         </label>
-        <button className="form__btn mono" type="submit">{Ico.send} ENVIAR MENSAJE</button>
-        {enviado && (
-          <p className="form__ok mono" role="status">
-            Se abrió tu app de correo con el mensaje listo. Si no se abrió, escribime a {CONTACTO.email}.
+        <input className="form__hp" name="web" tabIndex="-1" autoComplete="off" aria-hidden="true" />
+        <button className="form__btn mono" type="submit" disabled={estado === "enviando"}>
+          {Ico.send} {estado === "enviando" ? "ENVIANDO..." : "ENVIAR MENSAJE"}
+        </button>
+        {estado === "ok" && (
+          <p className="form__ok mono" role="status">¡Mensaje enviado! Te respondo a la brevedad.</p>
+        )}
+        {estado === "error" && (
+          <p className="form__ok form__err mono" role="alert">
+            {error} Si sigue fallando, escribime a <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a>.
           </p>
         )}
       </form>
