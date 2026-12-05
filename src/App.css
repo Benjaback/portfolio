@@ -331,4 +331,13 @@ a{color:inherit;text-decoration:none}
 .form__hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .form__btn:disabled{opacity:.6;cursor:wait}
 .form__err{color:#ff2a3c}
+/* avisos de validacion: borde rojo en el campo + mensaje con prefijo de terminal */
+.form__campo.is-error input,.form__campo.is-error textarea{border-color:#ff2a3c;background:#140709}
+.form__campo.is-error input:focus,.form__campo.is-error textarea:focus{border-color:#ff2a3c;box-shadow:0 0 0 3px rgba(255,42,60,.15)}
+.form__campo.is-error>span{color:#ff6b78}
+.form__aviso{display:flex;gap:6px;font-size:11px;letter-spacing:.03em;color:#ff6b78;line-height:1.4;animation:aviso .25s cubic-bezier(.16,1,.3,1)}
+.form__aviso::before{content:"!";display:grid;place-items:center;flex:none;width:14px;height:14px;background:#ff2a3c;color:#050505;font-weight:700;font-size:10px;
+  clip-path:polygon(50% 0,100% 100%,0 100%)}
+@keyframes aviso{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.form__aviso{animation:none}}
 .form__err a{color:inherit;text-decoration:underline}

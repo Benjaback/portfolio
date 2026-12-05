@@ -5,7 +5,7 @@
      CONTACT_FROM    opcional; remitente verificado en Resend (por defecto onboarding@resend.dev) */
 
 const LIMITES = { nombre: 100, email: 200, asunto: 150, mensaje: 5000 };
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i; // igual que en src/Contacto.js
 
 // Rate limit básico en memoria (por instancia): 5 envíos cada 10 minutos por IP.
 const VENTANA = 10 * 60 * 1000;

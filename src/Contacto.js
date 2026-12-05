@@ -36,13 +36,58 @@ export function Redes({ className = "" }) {
   );
 }
 
+/* Validacion del formulario: misma regla de email que usa api/contact.js.
+   Pide algo@dominio.ext: rechaza "@djsahkda", "juan" (sin arroba) o "juan@gmail" (sin extension). */
+export const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
+
+function validar({ nombre = "", email = "", asunto = "", mensaje = "" }) {
+  const e = {};
+  const n = nombre.trim(), m = email.trim(), t = mensaje.trim();
+  if (!n) e.nombre = "Decime tu nombre.";
+  else if (n.length < 2) e.nombre = "El nombre es muy corto.";
+  else if (n.length > 100) e.nombre = "El nombre es muy largo (máx. 100).";
+  if (!m) e.email = "Necesito un email para responderte.";
+  else if (!m.includes("@")) e.email = "Al email le falta la @.";
+  else if (m.startsWith("@")) e.email = "Falta la parte de antes de la @ (ej: juan@gmail.com).";
+  else if (!EMAIL_RE.test(m)) e.email = "Ese email no es válido (ej: juan@gmail.com).";
+  else if (m.length > 200) e.email = "El email es muy largo.";
+  if (asunto.trim().length > 150) e.asunto = "El asunto es muy largo (máx. 150).";
+  if (!t) e.mensaje = "Escribí tu mensaje.";
+  else if (t.length < 10) e.mensaje = "Contame un poco más (mín. 10 caracteres).";
+  else if (t.length > 5000) e.mensaje = "El mensaje es muy largo (máx. 5000).";
+  return e;
+}
+
+function Campo({ label, name, error, as: Tag = "input", ...props }) {
+  return (
+    <label className={`form__campo${error ? " is-error" : ""}`}>
+      <span className="mono">{label}</span>
+      <Tag name={name} aria-invalid={!!error} aria-describedby={error ? `${name}-err` : undefined} {...props} />
+      {error && <small className="form__aviso mono" id={`${name}-err`} role="alert">{error}</small>}
+    </label>
+  );
+}
+
 export default function Contacto() {
   const [estado, setEstado] = useState("idle"); // idle | enviando | ok | error
   const [error, setError] = useState("");
+  const [errores, setErrores] = useState({});
+  const [intentado, setIntentado] = useState(false);
+
+  const datos = (form) => Object.fromEntries(new FormData(form));
+  // despues del primer intento, revalida en vivo para que el aviso desaparezca al corregir
+  const revisar = (e) => intentado && setErrores(validar(datos(e.currentTarget)));
 
   const enviar = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
+    const errs = validar(datos(form));
+    setIntentado(true);
+    setErrores(errs);
+    if (Object.keys(errs).length) {
+      form.querySelector(`[name="${Object.keys(errs)[0]}"]`).focus();
+      return;
+    }
     setEstado("enviando");
     setError("");
     try {
@@ -54,6 +99,7 @@ export default function Contacto() {
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "No se pudo enviar el mensaje.");
       form.reset();
+      setIntentado(false);
       setEstado("ok");
     } catch (err) {
       setError(err.message);
@@ -83,26 +129,14 @@ export default function Contacto() {
         <Redes />
       </div>
 
-      <form className="form" onSubmit={enviar}>
+      <form className="form" onSubmit={enviar} onChange={revisar} noValidate>
         <h3 className="display">Enviame un mensaje</h3>
         <div className="form__row">
-          <label className="form__campo">
-            <span className="mono">Tu nombre</span>
-            <input name="nombre" required autoComplete="name" placeholder="Juan Pérez" />
-          </label>
-          <label className="form__campo">
-            <span className="mono">Email</span>
-            <input name="email" type="email" required autoComplete="email" placeholder="juan@ejemplo.com" />
-          </label>
+          <Campo label="Tu nombre" name="nombre" error={errores.nombre} required autoComplete="name" placeholder="Juan Pérez" />
+          <Campo label="Email" name="email" type="email" error={errores.email} required autoComplete="email" placeholder="juan@ejemplo.com" />
         </div>
-        <label className="form__campo">
-          <span className="mono">Asunto</span>
-          <input name="asunto" placeholder="Consulta por un proyecto" />
-        </label>
-        <label className="form__campo">
-          <span className="mono">Mensaje</span>
-          <textarea name="mensaje" required rows="5" placeholder="Contame tu proyecto o idea..." />
-        </label>
+        <Campo label="Asunto" name="asunto" error={errores.asunto} placeholder="Consulta por un proyecto" />
+        <Campo label="Mensaje" name="mensaje" as="textarea" error={errores.mensaje} required rows="5" placeholder="Contame tu proyecto o idea..." />
         <input className="form__hp" name="web" tabIndex="-1" autoComplete="off" aria-hidden="true" />
         <button className="form__btn mono" type="submit" disabled={estado === "enviando"}>
           {Ico.send} {estado === "enviando" ? "ENVIANDO..." : "ENVIAR MENSAJE"}
