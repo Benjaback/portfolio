@@ -14,18 +14,16 @@ a{color:inherit;text-decoration:none}
 
 /* cursor: mira verde que se pone roja mientras el mouse se mueve */
 .cursor{position:fixed;left:0;top:0;z-index:95;pointer-events:none;opacity:0;transition:opacity .25s}
-.cursor span{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border:1.5px solid var(--acc);border-radius:50%;
-  box-shadow:0 0 14px rgba(41,255,122,.45);transition:width .2s,height .2s,left .2s,top .2s,border-color .25s,box-shadow .25s,background-color .25s}
-.cursor span::before,.cursor span::after{content:"";position:absolute;background:currentColor;color:var(--acc);transition:color .25s}
+.cursor span{--c:#ff2a3c;position:absolute;left:-17px;top:-17px;width:34px;height:34px;border:1.5px solid var(--c);border-radius:50%;
+  box-shadow:0 0 14px color-mix(in srgb,var(--c) 50%,transparent);transition:width .2s,height .2s,left .2s,top .2s,border-color .25s,box-shadow .25s,background-color .25s}
+.cursor span::before,.cursor span::after{content:"";position:absolute;background:var(--c);transition:background-color .25s}
 .cursor span::before{left:50%;top:-7px;bottom:-7px;width:1.5px;margin-left:-.75px;
   -webkit-mask:linear-gradient(#000 0 6px,transparent 6px calc(100% - 6px),#000 0);mask:linear-gradient(#000 0 6px,transparent 6px calc(100% - 6px),#000 0)}
 .cursor span::after{top:50%;left:-7px;right:-7px;height:1.5px;margin-top:-.75px;
   -webkit-mask:linear-gradient(90deg,#000 0 6px,transparent 6px calc(100% - 6px),#000 0);mask:linear-gradient(90deg,#000 0 6px,transparent 6px calc(100% - 6px),#000 0)}
 .cur-on .cursor{opacity:1}
-.cur-move .cursor span{border-color:#ff2a3c;box-shadow:0 0 18px rgba(255,42,60,.6)}
-.cur-move .cursor span::before,.cur-move .cursor span::after{color:#ff2a3c}
-.cur-hover .cursor span{width:54px;height:54px;left:-27px;top:-27px;background-color:rgba(41,255,122,.08)}
-.cur-hover.cur-move .cursor span{background-color:rgba(255,42,60,.1)}
+/* rojo siempre; verde y mas grande sobre cualquier cosa clickeable */
+.cur-hover .cursor span{--c:var(--acc);width:54px;height:54px;left:-27px;top:-27px;background-color:rgba(41,255,122,.08)}
 .scan{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.5;
   background:repeating-linear-gradient(rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
 
@@ -299,8 +297,10 @@ a{color:inherit;text-decoration:none}
 .card3d__back .nav__mark{font-size:22px;margin-bottom:auto}
 .card3d__nombre{font-size:clamp(22px,2.6vw,30px);color:var(--ink);letter-spacing:0}
 .card3d__dato small{color:var(--acc);margin-right:8px}
-.card3d__barras{height:38px;margin-top:auto;opacity:.7;
+.card3d__barras{display:block;height:38px;margin-top:auto;opacity:.7;transition:opacity .2s;
   background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+.card3d__barras:hover,.card3d__barras:focus-visible{opacity:1}
+.card3d__barras:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 .card3d__hint{font-size:10px;color:var(--acc)}
 /* terminal con esquina recortada: el borde es el fondo de .term asomando 1px alrededor de .term__in */
 .term{position:relative;z-index:2;padding:1px;background:linear-gradient(140deg,var(--acc),var(--acc-dim) 40%,#0a2414);
