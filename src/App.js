@@ -212,24 +212,29 @@ export default function App() {
         </section>
 
         <section className="skills" id="skills">
-          <h2 className="display">Mis skills</h2>
-          <p className="skills__lead">
-            Python y Django del lado del servidor, React y TypeScript en la interfaz, y las bases
-            de datos que los conectan.
-          </p>
-          <div className="bento">
-            {SKILLS.map((g, i) => (
-              <article key={g.titulo} className={`bento__cell bento__cell--${i + 1}`}>
+          <div className="skills__copy">
+            <h2 className="display">Mis skills</h2>
+            <p>
+              Trabajo con Python y Django del lado del servidor, y con React y TypeScript en la
+              interfaz. Estas son las herramientas que uso todos los días.
+            </p>
+            <a className="btn btn--p mono" href="#proyectos">VER PROYECTOS</a>
+          </div>
+          <div className="skills__groups">
+            {SKILLS.map((g) => (
+              <Panel key={g.titulo} className="panel--group tilt">
                 <h3 className="mono">{g.titulo}</h3>
-                <ul>
+                <div className="tiles">
                   {g.items.map((t) => (
-                    <li key={t.name}>
-                      <i className={t.icon} style={t.color ? { color: t.color } : undefined} aria-hidden="true" />
-                      <span>{t.name}</span>
-                    </li>
+                    <div className="tile" key={t.name}>
+                      <div className="tile__in">
+                        <i className={t.icon} style={t.color ? { color: t.color } : undefined} />
+                        <span>{t.name}</span>
+                      </div>
+                    </div>
                   ))}
-                </ul>
-              </article>
+                </div>
+              </Panel>
             ))}
           </div>
         </section>
