@@ -152,16 +152,56 @@ function useVisto(ref) {
 function Quien() {
   const ref = useRef(null);
   const visto = useVisto(ref);
+  const card = useRef(null);
+  const [girada, setGirada] = useState(false);
+  // inclinacion 3D siguiendo el puntero (solo mouse; en touch la card solo se da vuelta)
+  const inclinar = (e) => {
+    if (e.pointerType !== "mouse") return;
+    const el = card.current;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--rx", `${((0.5 - py) * 18).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${((px - 0.5) * 22).toFixed(2)}deg`);
+    el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    el.classList.add("is-hover");
+  };
+  const soltar = () => {
+    const el = card.current;
+    ["--rx", "--ry"].forEach((v) => el.style.setProperty(v, "0deg"));
+    el.classList.remove("is-hover");
+  };
   return (
     <div ref={ref} className={`quien${visto ? " is-in" : ""}`}>
       <figure className="quien__foto">
-        <div className="quien__marco">
-          <img src={yo} alt="Darío Villanueva" />
-          <span className="quien__scan" aria-hidden="true" />
+        <div className="card3d__float">
+          <div className="card3d" ref={card} onPointerMove={inclinar} onPointerLeave={soltar}>
+            <button type="button" className={`card3d__flip${girada ? " is-flip" : ""}`}
+              onClick={() => setGirada(!girada)} aria-pressed={girada}
+              aria-label={girada ? "Ver frente de la credencial" : "Dar vuelta la credencial"}>
+              <span className="card3d__front">
+                <span className="quien__marco">
+                  <img src={yo} alt="Darío Villanueva" />
+                  <span className="quien__scan" aria-hidden="true" />
+                  <span className="card3d__brillo" aria-hidden="true" />
+                </span>
+                <span className="quien__esq quien__esq--tl" aria-hidden="true" />
+                <span className="quien__esq quien__esq--br" aria-hidden="true" />
+                <span className="card3d__cap mono">ID: D4R10 <b>{"// verificado"}</b></span>
+              </span>
+              <span className="card3d__back mono" aria-hidden={!girada}>
+                <span className="nav__mark">D4R10<i>_</i></span>
+                <span className="card3d__nombre display">Darío Villanueva</span>
+                <span>Full-Stack Developer</span>
+                <span>Analista de Sistemas</span>
+                <span className="card3d__dato"><small>Base</small> Salta, Argentina</span>
+                <span className="card3d__barras" aria-hidden="true" />
+                <span className="card3d__hint">click para girar</span>
+              </span>
+            </button>
+          </div>
         </div>
-        <span className="quien__esq quien__esq--tl" aria-hidden="true" />
-        <span className="quien__esq quien__esq--br" aria-hidden="true" />
-        <figcaption className="mono">ID: D4R10 <b>{"// verificado"}</b></figcaption>
       </figure>
 
       <div className="term">
