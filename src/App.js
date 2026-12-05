@@ -61,7 +61,7 @@ const COLUMNAS = [0, 1, 2].map((c) => TODAS.filter((_, i) => i % 3 === c));
 
 const WHOAMI = [
   ["usuario", "D4R10"],
-  ["nombre", "Darío Villanueva"],
+  ["nombre", "Darío Benjamín Villanueva"],
   ["rol", "Full-Stack Developer / Analista de Sistemas"],
   ["ubicación", "Argentina"],
 ];
