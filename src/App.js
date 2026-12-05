@@ -13,6 +13,7 @@ const SKILLS = [
     items: [
       { name: "Python", icon: "devicon-python-plain colored" },
       { name: "Django", icon: "devicon-django-plain", color: "#44b78b" },
+      { name: "Node.js", icon: "devicon-nodejs-plain colored" },
     ],
   },
   {
@@ -38,13 +39,15 @@ const SKILLS = [
       { name: "PostgreSQL", icon: "devicon-postgresql-plain colored" },
       { name: "Supabase", icon: "devicon-supabase-plain colored" },
       { name: "Firebase", icon: "devicon-firebase-plain colored" },
+      { name: "SQLite", icon: "devicon-sqlite-plain colored" },
     ],
   },
   {
-    titulo: "Control de versiones",
+    titulo: "Herramientas",
     items: [
       { name: "Git", icon: "devicon-git-plain colored" },
       { name: "GitHub", icon: "devicon-github-original" },
+      { name: "Trello", icon: "devicon-trello-plain colored" },
     ],
   },
 ];
