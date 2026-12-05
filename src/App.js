@@ -264,7 +264,7 @@ export default function App() {
           FULL-STACK DEVELOPER <i>|</i> ANALISTA DE SISTEMAS
         </p>
         <div className="cta mono">
-          <a className="btn btn--p" href="#quien">ESCANEAR PERFIL</a>
+          <a className="btn btn--p" href={GH} target="_blank" rel="noreferrer">GITHUB</a>
           <a className="btn btn--p" href="/CV-Villanueva-Dario-Benjamin.pdf" download>OBTENÉ MI CV</a>
         </div>
       </header>
