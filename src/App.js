@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import "./App.css";
-import yo from "./yo2.png";
+import yo from "./perfil.jpg";
 import Intro from "./Intro";
 
 const GH = "https://github.com/Benjaback";
@@ -46,6 +46,10 @@ const SKILLS = [
     ],
   },
 ];
+
+/* las skills repartidas en 3 columnas para el marquee vertical */
+const TODAS = SKILLS.flatMap((g) => g.items.map((t) => ({ ...t, grupo: g.titulo })));
+const COLUMNAS = [0, 1, 2].map((c) => TODAS.filter((_, i) => i % 3 === c));
 
 const WHOAMI = [
   ["usuario", "D4R10"],
@@ -220,21 +224,21 @@ export default function App() {
             </p>
             <a className="btn btn--p mono" href="#proyectos">VER PROYECTOS</a>
           </div>
-          <div className="skills__groups">
-            {SKILLS.map((g) => (
-              <Panel key={g.titulo} className="panel--group tilt">
-                <h3 className="mono">{g.titulo}</h3>
-                <div className="tiles">
-                  {g.items.map((t) => (
-                    <div className="tile" key={t.name}>
+          <div className="marquee" aria-label="Tecnologías que uso">
+            {COLUMNAS.map((col, c) => (
+              <div className={`marquee__col${c % 2 ? " marquee__col--down" : ""}`} key={c}>
+                <div className="marquee__track" style={{ "--dur": `${22 + c * 4}s` }}>
+                  {[...col, ...col].map((t, i) => (
+                    <div className="tile" key={`${t.name}-${i}`} aria-hidden={i >= col.length || undefined}>
                       <div className="tile__in">
                         <i className={t.icon} style={t.color ? { color: t.color } : undefined} />
                         <span>{t.name}</span>
+                        <small className="mono">{t.grupo}</small>
                       </div>
                     </div>
                   ))}
                 </div>
-              </Panel>
+              </div>
             ))}
           </div>
         </section>
