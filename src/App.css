@@ -1,6 +1,6 @@
 /* Home del portfolio: fondo negro que continua el de la foto, tipografia monocroma
    con un unico acento rojo, y el carrusel 3D del stack sobre la cabeza. */
-:root{--bg:#000;--ink:#f4f4f5;--mut:#8b8b93;--line:#1e1e22;--acc:#ff3b2f;--chip:clamp(46px,5.4vw,68px);--r:clamp(104px,11.5vw,152px)}
+:root{--bg:#000;--ink:#f4f4f5;--mut:#8b8b93;--line:#1e1e22;--acc:#ff3b2f;--chip:clamp(40px,4.2vw,56px);--r:clamp(82px,8.6vw,118px)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font-family:"Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -39,14 +39,14 @@ a{color:inherit;text-decoration:none}
 }
 
 
-.figure{grid-column:2;grid-row:1;position:relative;align-self:end;justify-self:end;width:100%;max-width:860px;height:100svh;
+.figure{grid-column:2;grid-row:1;position:relative;align-self:end;justify-self:end;height:82svh;aspect-ratio:896/1200;margin-right:clamp(10px,4vw,80px);
   -webkit-mask-image:linear-gradient(to right,#0000 0%,#000 26%),linear-gradient(to top,#0000 0%,#000 14%);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,#0000 0%,#000 26%),linear-gradient(to top,#0000 0%,#000 14%);mask-composite:intersect}
 .figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom right;
   animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}}
-/* Ring anchored to the head: 77% across / 17% down of the photo box, so it scales with the image. */
-.orbit{position:absolute;left:77%;top:17%;width:calc(2*var(--r) + var(--chip));height:calc(2*var(--r) + var(--chip));
+/* El aro se ancla a la caja de la foto, que ahora tiene su misma relacion de aspecto. */
+.orbit{position:absolute;left:78%;top:9%;width:calc(2*var(--r) + var(--chip));height:calc(2*var(--r) + var(--chip));
   transform:translate(-50%,-50%);perspective:1000px;z-index:10;animation:bob 7s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,calc(-50% - 14px))}}
 .orbit::before{content:"";position:absolute;inset:-22%;border-radius:50%;
@@ -65,10 +65,10 @@ a{color:inherit;text-decoration:none}
 .orbit:hover .ring,.orbit:hover .chip__face{animation-play-state:paused}
 .chip__face:hover{border-color:var(--acc);box-shadow:0 0 26px #ff3b2f4d}
 @media(max-width:900px){
-  .figure{grid-column:1;grid-row:2;height:62svh;justify-self:center;
+  .figure{grid-column:1;grid-row:2;height:58svh;justify-self:center;margin-right:0;
     -webkit-mask-image:linear-gradient(to top,#0000 0%,#000 12%);mask-image:linear-gradient(to top,#0000 0%,#000 12%)}
   .figure img{object-position:bottom center}
-  .orbit{left:50%;top:12%}
+  .orbit{left:50%;top:8%}
 }
 
 
