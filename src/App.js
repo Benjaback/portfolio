@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import "./App.css";
 import yo from "./yo2.png";
+import Intro from "./Intro";
 
 const STACK = [
   { name: "Python", icon: "devicon-python-plain colored" },
@@ -63,6 +64,7 @@ export default function App() {
   useCursorGlow();
   return (
     <>
+      <Intro />
       <div className="glow" aria-hidden="true" />
       <div className="scan" aria-hidden="true" />
 
