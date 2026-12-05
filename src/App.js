@@ -30,6 +30,7 @@ const SKILLS = [
       { name: "HTML5", icon: "devicon-html5-plain colored" },
       { name: "CSS3", icon: "devicon-css3-plain colored" },
       { name: "Bootstrap", icon: "devicon-bootstrap-plain colored" },
+      { name: "Tailwind", icon: "devicon-tailwindcss-original colored" },
     ],
   },
   {
@@ -48,6 +49,8 @@ const SKILLS = [
       { name: "Git", icon: "devicon-git-plain colored" },
       { name: "GitHub", icon: "devicon-github-original" },
       { name: "Trello", icon: "devicon-trello-plain colored" },
+      { name: "Figma", icon: "devicon-figma-plain colored" },
+      { name: "Canva", icon: "devicon-canva-original colored" },
     ],
   },
 ];
