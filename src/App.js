@@ -127,7 +127,7 @@ export default function App() {
         </section>
 
         <section id="stack">
-          <h2 className="mono">// lenguajes y frameworks</h2>
+          <h2 className="mono">{"// lenguajes y frameworks"}</h2>
           <div className="tiles">
             {STACK.map((t) => (
               <div className="tile" key={t.name}>
