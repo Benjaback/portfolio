@@ -2,7 +2,7 @@
    Fondo en capas (halo vino + grilla fina + vinieta), foto que se desvanece en los bordes
    y un aro 3D inclinado que rodea la cabeza. */
 :root{--bg:#070406;--ink:#f5f3f4;--mut:#8d858a;--line:#231a1e;--wine:#6e1526;--wine-lt:#a81f38;
-  --chip:clamp(46px,4.6vw,62px);--r:clamp(96px,10.4vw,152px)}
+  --chip:clamp(46px,4.6vw,62px);--r:clamp(96px,10.4vw,152px);--mx:62vw;--my:38vh}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font-family:"Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -22,18 +22,17 @@ a{color:inherit;text-decoration:none}
 
 
 .hero{position:relative;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:end;overflow:hidden;isolation:isolate}
-/* halo vino detras de la figura + vinieta en las esquinas */
-.hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(60% 50% at 74% 38%,rgba(150,24,52,.40) 0%,rgba(110,21,38,.15) 44%,transparent 72%),
-    radial-gradient(46% 38% at 10% 92%,rgba(110,21,38,.16) 0%,transparent 70%),
-    radial-gradient(118% 112% at 52% 48%,transparent 36%,rgba(0,0,0,.74) 100%)}
-/* grilla fina, difuminada hacia los bordes */
-.hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
-  background-size:74px 74px;
-  -webkit-mask-image:radial-gradient(78% 72% at 58% 44%,#000 0%,transparent 80%);
-  mask-image:radial-gradient(78% 72% at 58% 44%,#000 0%,transparent 80%)}
+/* vinieta suave; la luz la pone la burbuja */
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 115% at 52% 48%,transparent 40%,rgba(0,0,0,.78) 100%)}
+/* burbuja azul electrico que sigue al mouse */
+.bubble{position:fixed;left:0;top:0;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;
+  pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(46,120,255,.34) 0%,rgba(46,120,255,.13) 38%,transparent 68%);
+  filter:blur(26px);
+  transform:translate3d(var(--mx),var(--my),0);
+  transition:transform .20s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:900px){.bubble{width:420px;height:420px;margin:-210px 0 0 -210px}}
 .hero__copy{grid-column:1;padding:0 clamp(20px,5vw,64px) clamp(70px,12vh,130px);position:relative;z-index:20;max-width:720px}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;color:var(--mut);margin-bottom:26px}
 .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--wine-lt);box-shadow:0 0 12px var(--wine-lt);animation:pulse 2.4s ease-in-out infinite}
@@ -56,16 +55,16 @@ a{color:inherit;text-decoration:none}
 /* la foto se corre hacia el centro y se desvanece en todos los bordes */
 .figure{grid-column:2;grid-row:1;position:relative;z-index:10;align-self:end;justify-self:end;height:92svh;aspect-ratio:896/1200;
   margin-right:clamp(10px,7vw,150px);
-  -webkit-mask-image:radial-gradient(78% 72% at 60% 58%,#000 44%,transparent 92%),linear-gradient(to top,transparent 0%,#000 15%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 87%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 6%,#000 84%,transparent 100%);
   -webkit-mask-composite:source-in;
-  mask-image:radial-gradient(78% 72% at 60% 58%,#000 44%,transparent 92%),linear-gradient(to top,transparent 0%,#000 15%);
+  mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 87%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 6%,#000 84%,transparent 100%);
   mask-composite:intersect}
 .figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom right;
   filter:contrast(1.16) saturate(1.12) brightness(1.05)
     drop-shadow(0 18px 46px rgba(0,0,0,.65)) drop-shadow(0 0 72px rgba(168,31,56,.26));
   animation:fadein 1.3s ease both,drift 12s ease-in-out 1.3s infinite}
 @keyframes fadein{from{opacity:0;transform:translateY(24px)}}
-@keyframes drift{50%{transform:translateY(-16px) scale(1.015)}}
+@keyframes drift{50%{transform:translateY(-16px)}}
 /* el aro se inclina 62 grados: deja de ser una fila y pasa a rodear la cabeza */
 .orbit{position:absolute;left:76%;top:25%;width:calc(2*var(--r) + var(--chip));height:calc(2*var(--r) + var(--chip));
   transform:translate(-50%,-50%);perspective:1100px;z-index:12;animation:bob 8s ease-in-out infinite}
@@ -90,8 +89,8 @@ a{color:inherit;text-decoration:none}
 .chip__face:hover{border-color:var(--wine-lt);box-shadow:0 0 30px rgba(168,31,56,.45),inset 0 0 20px rgba(168,31,56,.30)}
 @media(max-width:900px){
   .figure{grid-column:1;grid-row:2;height:58svh;justify-self:center;margin-right:0;
-    -webkit-mask-image:radial-gradient(80% 74% at 50% 60%,#000 32%,transparent 90%),linear-gradient(to top,transparent 0%,#000 12%);
-    mask-image:radial-gradient(80% 74% at 50% 60%,#000 32%,transparent 90%),linear-gradient(to top,transparent 0%,#000 12%)}
+    -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 11%,#000 89%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 5%,#000 86%,transparent 100%);
+    mask-image:linear-gradient(to right,transparent 0%,#000 11%,#000 89%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 5%,#000 86%,transparent 100%)}
   .figure img{object-position:bottom center}
   .orbit{left:50%;top:22%}
 }

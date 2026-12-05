@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import "./App.css";
 import yo from "./yo.jpeg";
 
@@ -11,6 +12,26 @@ const STACK = [
   { name: "HTML5",      icon: "devicon-html5-plain colored" },
   { name: "CSS3",       icon: "devicon-css3-plain colored" },
 ];
+
+function useBubble() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let raf = 0;
+    const onMove = (e) => {
+      const x = e.clientX, y = e.clientY;
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        root.style.setProperty("--mx", x + "px");
+        root.style.setProperty("--my", y + "px");
+      });
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+}
 
 function FloatingCarousel() {
   const step = 360 / STACK.length;
@@ -33,8 +54,10 @@ function FloatingCarousel() {
 }
 
 export default function App() {
+  useBubble();
   return (
     <>
+      <div className="bubble" aria-hidden="true" />
       <nav className="nav">
         <span className="nav__mark mono">DV<i>.</i></span>
         <div className="nav__links mono">
