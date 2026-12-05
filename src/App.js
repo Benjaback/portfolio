@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import yo from "./perfil.jpg";
 import Intro from "./Intro";
+import Musica from "./Musica";
 
 const GH = "https://github.com/Benjaback";
 
@@ -100,6 +101,82 @@ function Panel({ label, children, className = "" }) {
   );
 }
 
+/* texto que se "decodifica": letras al azar que se van fijando de izquierda a derecha */
+const GLIFOS = "!<>-_/[]{}=+*^?#01";
+function Decode({ text, start, delay = 0 }) {
+  const [out, setOut] = useState(text.replace(/\S/g, "\u00a0"));
+  useEffect(() => {
+    if (!start) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setOut(text); return; }
+    let frame = 0, iv = 0;
+    const to = setTimeout(() => {
+      iv = setInterval(() => {
+        frame++;
+        const fijas = Math.floor(frame / 2);
+        setOut(text.split("").map((c, i) =>
+          i < fijas || c === " " ? c : GLIFOS[(Math.random() * GLIFOS.length) | 0]).join(""));
+        if (fijas >= text.length) clearInterval(iv);
+      }, 32);
+    }, delay);
+    return () => { clearTimeout(to); clearInterval(iv); };
+  }, [start, text, delay]);
+  return <span aria-label={text}>{out}</span>;
+}
+
+/* se activa una sola vez cuando la seccion entra en pantalla */
+function useVisto(ref) {
+  const [visto, setVisto] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setVisto(true); io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return visto;
+}
+
+function Quien() {
+  const ref = useRef(null);
+  const visto = useVisto(ref);
+  return (
+    <div ref={ref} className={`quien${visto ? " is-in" : ""}`}>
+      <figure className="quien__foto">
+        <div className="quien__marco">
+          <img src={yo} alt="Darío Villanueva" />
+          <span className="quien__scan" aria-hidden="true" />
+        </div>
+        <span className="quien__esq quien__esq--tl" aria-hidden="true" />
+        <span className="quien__esq quien__esq--br" aria-hidden="true" />
+        <figcaption className="mono">ID: D4R10 <b>{"// verificado"}</b></figcaption>
+      </figure>
+
+      <div className="term">
+        <div className="term__bar mono">visitante@portfolio: ~</div>
+        <div className="term__body mono">
+          <p className="term__cmd"><span>$</span> <span className="term__type">whoami --detalle</span></p>
+          <h2 className="term__h display"><Decode text="¿Quién soy?" start={visto} delay={700} /></h2>
+          <ul className="rows">
+            {WHOAMI.map(([k, v], i) => (
+              <li key={k} style={{ "--i": i }}>
+                <span>{k}</span>
+                <b><Decode text={v} start={visto} delay={1000 + i * 220} /></b>
+              </li>
+            ))}
+          </ul>
+          <p className="term__txt">
+            Construyo aplicaciones web de punta a punta, del modelo de datos a la interfaz,
+            con foco en que se sientan rápidas y bien terminadas.
+          </p>
+          <p className="term__cmd term__cmd--end"><span>$</span> <i className="term__cursor" /></p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* cursor: una mira que sigue al mouse con retardo; verde en reposo,
    roja mientras se mueve, y se agranda sobre links y botones */
 function useCursor() {
@@ -173,7 +250,10 @@ export default function App() {
           <a href="#proyectos">proyectos</a>
           <a href="#contacto">contacto</a>
         </div>
-        <a className="btn btn--p btn--sm" href="#contacto">CONTRATAME</a>
+        <div className="nav__end">
+          <Musica />
+          <a className="btn btn--p btn--sm" href="#contacto">CONTRATAME</a>
+        </div>
       </nav>
 
       <header className="hero" id="inicio">
@@ -196,23 +276,7 @@ export default function App() {
         </section>
 
         <section id="quien">
-          <Panel label="iniciando usuario..." className="panel--who">
-            <div className="who">
-              <div className="who__pic"><img src={yo} alt="Darío Villanueva" /></div>
-              <div>
-                <p className="who__h mono">¿QUIÉN SOY?</p>
-                <ul className="rows mono">
-                  {WHOAMI.map(([k, v]) => (
-                    <li key={k}><span>{k}</span><b>{v}</b></li>
-                  ))}
-                </ul>
-                <p className="who__txt">
-                  Construyo aplicaciones web de punta a punta, del modelo de datos a la interfaz,
-                  con foco en que se sientan rápidas y bien terminadas.
-                </p>
-              </div>
-            </div>
-          </Panel>
+          <Quien />
         </section>
 
         <section className="skills" id="skills">
