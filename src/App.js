@@ -30,6 +30,15 @@ const SKILLS = [
     ],
   },
   {
+    titulo: "Bases de datos",
+    items: [
+      { name: "MySQL", icon: "devicon-mysql-original colored" },
+      { name: "PostgreSQL", icon: "devicon-postgresql-plain colored" },
+      { name: "Supabase", icon: "devicon-supabase-plain colored" },
+      { name: "Firebase", icon: "devicon-firebase-plain colored" },
+    ],
+  },
+  {
     titulo: "Control de versiones",
     items: [
       { name: "Git", icon: "devicon-git-plain colored" },
@@ -38,12 +47,14 @@ const SKILLS = [
   },
 ];
 
+const EN_ARO = ["Python", "Django", "JavaScript", "TypeScript", "React", "MySQL", "PostgreSQL", "Firebase"];
+const ARO = SKILLS.flatMap((g) => g.items).filter((t) => EN_ARO.includes(t.name));
+
 const WHOAMI = [
   ["usuario", "D4R10"],
   ["nombre", "Darío Villanueva"],
   ["rol", "Full-Stack Developer"],
-  ["ubicación", "Salta, Argentina"],
-  ["estado", "disponible para proyectos"],
+  ["ubicación", "Argentina"],
 ];
 
 const PROYECTOS = [
@@ -51,7 +62,8 @@ const PROYECTOS = [
     nombre: "Restaurante",
     desc: "Sistema de gestión para restaurantes: empleados, turnos, inventario, platos con recetas, mesas, pedidos, caja, cobros y reservas.",
     stack: "React · React Router · Supabase",
-    demo: "https://restaurante-benjaback.vercel.app",
+    demo: "https://restaurante-rosy-seven.vercel.app",
+    img: "/proyectos/restaurante.jpg",
     code: `${GH}/Restaurante`,
   },
   {
@@ -62,13 +74,15 @@ const PROYECTOS = [
   },
   {
     nombre: "AlmaCanina",
-    desc: "Versión web de AlmaCanina.",
-    stack: "Web",
-    code: GH,
+    tag: "Proyecto final de carrera",
+    desc: "Sistema web para gestionar stock, ventas y turnos, con el ORM de Django y persistencia en MySQL.",
+    stack: "Django · Python · MySQL",
+    code: `${GH}/Almacanina`,
   },
   {
     nombre: "AlmaCanina Mobile",
-    desc: "App móvil de AlmaCanina, con Firebase como backend.",
+    tag: "Proyecto final de carrera",
+    desc: "App móvil complementaria de AlmaCanina, pensada para el usuario final, con Firebase como backend.",
     stack: "React Native · Expo · Firebase",
     code: `${GH}/AlmacaninaMobile`,
   },
@@ -85,37 +99,69 @@ function Panel({ label, children, className = "" }) {
   );
 }
 
-/* lente que sigue al mouse y vuelve rojo lo que pasa por debajo */
-function useLens() {
+/* cursor: una mira que sigue al mouse con retardo; verde en reposo,
+   roja mientras se mueve, y se agranda sobre links y botones */
+function useCursor() {
   useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const el = document.querySelector(".cursor");
     const root = document.documentElement;
-    let raf = 0;
-    const onMove = (e) => {
-      const x = e.clientX, y = e.clientY;
-      if (raf) cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        root.style.setProperty("--mx", x + "px");
-        root.style.setProperty("--my", y + "px");
-        root.classList.add("has-lens");
-      });
+    let x = -100, y = -100, cx = -100, cy = -100, raf = 0, idle = 0;
+    const loop = () => {
+      cx += (x - cx) * 0.2;
+      cy += (y - cy) * 0.2;
+      el.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+      raf = requestAnimationFrame(loop);
     };
-    const onLeave = () => root.classList.remove("has-lens");
+    const onMove = (e) => {
+      x = e.clientX; y = e.clientY;
+      root.classList.add("cur-on", "cur-move");
+      clearTimeout(idle);
+      idle = setTimeout(() => root.classList.remove("cur-move"), 160);
+      root.classList.toggle("cur-hover", !!e.target.closest("a,button,.tile"));
+    };
+    const onLeave = () => root.classList.remove("cur-on");
     window.addEventListener("pointermove", onMove);
     document.addEventListener("pointerleave", onLeave);
+    raf = requestAnimationFrame(loop);
     return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(idle);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
-      if (raf) cancelAnimationFrame(raf);
+      root.classList.remove("cur-on", "cur-move", "cur-hover");
     };
   }, []);
 }
 
+/* inclinacion 3D de las tarjetas siguiendo al mouse */
+function useTilt() {
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const onMove = (e) => {
+      const card = e.target.closest && e.target.closest(".tilt");
+      document.querySelectorAll(".tilt.is-tilt").forEach((c) => {
+        if (c !== card) { c.classList.remove("is-tilt"); c.style.transform = ""; }
+      });
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      card.classList.add("is-tilt");
+      card.style.transform = `perspective(900px) rotateX(${(-py * 8).toFixed(2)}deg) rotateY(${(px * 10).toFixed(2)}deg) translateZ(0)`;
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+}
+
 export default function App() {
-  useLens();
+  useCursor();
+  useTilt();
   return (
     <>
       <Intro />
-      <div className="lens" aria-hidden="true" />
+      <div className="cursor" aria-hidden="true"><span /></div>
       <div className="scan" aria-hidden="true" />
 
       <nav className="nav mono">
@@ -138,20 +184,35 @@ export default function App() {
         </p>
         <div className="cta mono">
           <a className="btn btn--p" href="#quien">ESCANEAR PERFIL</a>
-          <a className="btn btn--p" href="#proyectos">ABRIR ARCHIVOS</a>
+          <a className="btn btn--p" href="/CV-Villanueva-Dario-Benjamin.pdf" download>OBTENÉ MI CV</a>
         </div>
       </header>
 
       <main className="wrap">
         <section className="intro-name">
           <h2 className="display">Darío Villanueva</h2>
-          <p className="display sub">Full-Stack Developer <i>|</i> Django + React</p>
+          <p className="display sub">Full-Stack Developer</p>
         </section>
 
         <section id="quien">
           <Panel label="iniciando usuario..." className="panel--who">
             <div className="who">
-              <div className="who__pic"><img src={yo} alt="Darío Villanueva" /></div>
+              <div className="who__fig">
+                <div className="who__pic"><img src={yo} alt="Darío Villanueva" /></div>
+                <div className="orbit" aria-hidden="true">
+                  <div className="ring">
+                    {ARO.map((t, i) => (
+                      <div className="chip" key={t.name} style={{ "--a": `${(360 / ARO.length) * i}deg` }}>
+                        <div className="chip__bb">
+                          <div className="chip__face">
+                            <i className={t.icon} style={t.color ? { color: t.color } : undefined} />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
               <div>
                 <p className="who__h mono">¿QUIÉN SOY?</p>
                 <ul className="rows mono">
@@ -179,7 +240,7 @@ export default function App() {
           </div>
           <div className="skills__groups">
             {SKILLS.map((g) => (
-              <Panel key={g.titulo} className="panel--group">
+              <Panel key={g.titulo} className="panel--group tilt">
                 <h3 className="mono">{g.titulo}</h3>
                 <div className="tiles">
                   {g.items.map((t) => (
@@ -201,7 +262,13 @@ export default function App() {
           <p className="lead mono">Algunos de mis trabajos recientes</p>
           <div className="projects">
             {PROYECTOS.map((p) => (
-              <Panel key={p.nombre} className="panel--proj">
+              <Panel key={p.nombre} className="panel--proj tilt">
+                {p.img && (
+                  <a className="proj__img" href={p.demo} target="_blank" rel="noreferrer" tabIndex={-1}>
+                    <img src={p.img} alt={`Captura de ${p.nombre}`} loading="lazy" />
+                  </a>
+                )}
+                {p.tag && <span className="proj__tag mono">{p.tag}</span>}
                 <h3 className="display">{p.nombre}</h3>
                 <p className="proj__desc">{p.desc}</p>
                 <p className="proj__stack mono">{p.stack}</p>
