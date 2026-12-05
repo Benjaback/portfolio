@@ -3,6 +3,7 @@ import "./App.css";
 import yo from "./perfil.jpg";
 import Intro from "./Intro";
 import Musica from "./Musica";
+import HeroFondo from "./HeroFondo";
 
 const GH = "https://github.com/Benjaback";
 
@@ -257,6 +258,7 @@ export default function App() {
       </nav>
 
       <header className="hero" id="inicio">
+        <HeroFondo />
         <h1 className="hero__title" data-text="BIENVENIDOS A LOS ARCHIVOS DE D4R10">
           BIENVENIDOS A LOS ARCHIVOS DE D4R10
         </h1>
