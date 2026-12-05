@@ -4,7 +4,7 @@ import yo from "./perfil.jpg";
 import Intro from "./Intro";
 import Musica from "./Musica";
 import HeroFondo from "./HeroFondo";
-import Contacto, { Redes } from "./Contacto";
+import Contacto, { Redes, CONTACTO } from "./Contacto";
 
 const GH = "https://github.com/Benjaback";
 
@@ -177,8 +177,10 @@ function Quien() {
       <figure className="quien__foto">
         <div className="card3d__float">
           <div className="card3d" ref={card} onPointerMove={inclinar} onPointerLeave={soltar}>
-            <button type="button" className={`card3d__flip${girada ? " is-flip" : ""}`}
-              onClick={() => setGirada(!girada)} aria-pressed={girada}
+            <div role="button" tabIndex={0} className={`card3d__flip${girada ? " is-flip" : ""}`}
+              onClick={(e) => !e.target.closest("a") && setGirada(!girada)}
+              onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setGirada(!girada); } }}
+              aria-pressed={girada}
               aria-label={girada ? "Ver frente de la credencial" : "Dar vuelta la credencial"}>
               <span className="card3d__front">
                 <span className="quien__marco">
@@ -196,10 +198,11 @@ function Quien() {
                 <span>Full-Stack Developer</span>
                 <span>Analista de Sistemas</span>
                 <span className="card3d__dato"><small>Base</small> Salta, Argentina</span>
-                <span className="card3d__barras" aria-hidden="true" />
-                <span className="card3d__hint">click para girar</span>
+                <a className="card3d__barras" href={CONTACTO.instagram} target="_blank" rel="noreferrer"
+                  tabIndex={girada ? 0 : -1} aria-label="Mi Instagram" />
+                <span className="card3d__hint">escaneá el código: mi Instagram · click para girar</span>
               </span>
-            </button>
+            </div>
           </div>
         </div>
       </figure>
@@ -230,8 +233,8 @@ function Quien() {
   );
 }
 
-/* cursor: una mira que sigue al mouse con retardo; verde en reposo,
-   roja mientras se mueve, y se agranda sobre links y botones */
+/* cursor: una mira roja que sigue al mouse con retardo; se pone verde
+   y se agranda sobre links, botones y cualquier cosa clickeable */
 function useCursor() {
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -249,7 +252,7 @@ function useCursor() {
       root.classList.add("cur-on", "cur-move");
       clearTimeout(idle);
       idle = setTimeout(() => root.classList.remove("cur-move"), 160);
-      root.classList.toggle("cur-hover", !!e.target.closest("a,button,.tile"));
+      root.classList.toggle("cur-hover", !!e.target.closest("a,button,[role=button],.tile"));
     };
     const onLeave = () => root.classList.remove("cur-on");
     window.addEventListener("pointermove", onMove);
