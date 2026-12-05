@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import "./App.css";
-import yo from "./yo.png";
+import yo from "./yo2.png";
 
 const STACK = [
   { name: "Python", icon: "devicon-python-plain colored" },
