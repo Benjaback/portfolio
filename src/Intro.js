@@ -72,6 +72,7 @@ export default function Intro() {
         <Trazos fase="linea" />
         <Trazos fase="lleno" />
       </svg>
+      <p className="intro__name mono"><span>DARIO VILLANUEVA</span><i>_</i></p>
     </div>
   );
 }
