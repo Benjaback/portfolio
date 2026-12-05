@@ -109,7 +109,7 @@ export default function Contacto() {
 
   return (
     <div className="contacto">
-      <div className="contacto__info">
+      <div className="contacto__info" data-reveal="left">
         <p className="contacto__eyebrow mono">hablemos</p>
         <h2 className="display">Trabajemos juntos</h2>
         <p className="contacto__txt">
@@ -129,7 +129,7 @@ export default function Contacto() {
         <Redes />
       </div>
 
-      <form className="form" onSubmit={enviar} onChange={revisar} noValidate>
+      <form className="form" data-reveal="right" onSubmit={enviar} onChange={revisar} noValidate>
         <h3 className="display">Enviame un mensaje</h3>
         <div className="form__row">
           <Campo label="Tu nombre" name="nombre" error={errores.nombre} required autoComplete="name" placeholder="Juan Pérez" />

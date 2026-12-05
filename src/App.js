@@ -101,9 +101,9 @@ const PROYECTOS = [
   },
 ];
 
-function Panel({ label, children, className = "" }) {
+function Panel({ label, children, className = "", reveal, i = 0 }) {
   return (
-    <div className={`panel ${className}`}>
+    <div className={`panel ${className}`} data-reveal={reveal} style={reveal ? { "--i": i } : undefined}>
       <div className="panel__in">
         {label && <span className="panel__tag mono">{label}</span>}
         {children}
@@ -268,6 +268,20 @@ function useCursor() {
   }, []);
 }
 
+/* entrada de secciones: cada [data-reveal] aparece al entrar en pantalla.
+   Usa translate/scale (no transform) para no pisar la inclinacion de .tilt */
+function useReveal() {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("rv");
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    }), { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+    return () => { io.disconnect(); root.classList.remove("rv"); };
+  }, []);
+}
+
 /* inclinacion 3D de las tarjetas siguiendo al mouse */
 function useTilt() {
   useEffect(() => {
@@ -318,6 +332,7 @@ function Nav() {
 export default function App() {
   useCursor();
   useTilt();
+  useReveal();
   return (
     <>
       <Intro />
@@ -352,7 +367,7 @@ export default function App() {
         </section>
 
         <section className="skills" id="skills">
-          <div className="skills__copy">
+          <div className="skills__copy" data-reveal="left">
             <h2 className="display">Mis skills</h2>
             <p>
               Trabajo con Python y Django del lado del servidor, y con React y TypeScript en la
@@ -360,7 +375,7 @@ export default function App() {
             </p>
             <a className="btn btn--p mono" href="#proyectos">VER PROYECTOS</a>
           </div>
-          <div className="marquee" aria-label="Tecnologías que uso">
+          <div className="marquee" data-reveal="zoom" aria-label="Tecnologías que uso">
             {COLUMNAS.map((col, c) => (
               <div className={`marquee__col${c % 2 ? " marquee__col--down" : ""}`} key={c}>
                 <div className="marquee__track" style={{ "--dur": `${22 + c * 4}s` }}>
@@ -380,11 +395,11 @@ export default function App() {
         </section>
 
         <section id="proyectos">
-          <h2 className="display center">Proyectos</h2>
-          <p className="lead mono">Algunos de mis trabajos recientes</p>
+          <h2 className="display center" data-reveal>Proyectos</h2>
+          <p className="lead mono" data-reveal style={{ "--i": 1 }}>Algunos de mis trabajos recientes</p>
           <div className="projects">
-            {PROYECTOS.map((p) => (
-              <Panel key={p.nombre} className="panel--proj tilt">
+            {PROYECTOS.map((p, i) => (
+              <Panel key={p.nombre} className="panel--proj tilt" reveal="card" i={i}>
                 {p.img && (
                   <a className={`proj__img${p.movil ? " proj__img--movil" : ""}`} href={p.demo || p.code}
                     target="_blank" rel="noreferrer" tabIndex={-1}>
