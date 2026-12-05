@@ -47,13 +47,10 @@ const SKILLS = [
   },
 ];
 
-const EN_ARO = ["Python", "Django", "JavaScript", "TypeScript", "React", "MySQL", "PostgreSQL", "Firebase"];
-const ARO = SKILLS.flatMap((g) => g.items).filter((t) => EN_ARO.includes(t.name));
-
 const WHOAMI = [
   ["usuario", "D4R10"],
   ["nombre", "Darío Villanueva"],
-  ["rol", "Full-Stack Developer"],
+  ["rol", "Full-Stack Developer / Analista de Sistemas"],
   ["ubicación", "Argentina"],
 ];
 
@@ -180,7 +177,7 @@ export default function App() {
           BIENVENIDOS A LOS ARCHIVOS DE D4R10
         </h1>
         <p className="hero__roles mono">
-          FULL-STACK DEVELOPER <i>|</i> PYTHON + DJANGO <i>|</i> REACT + TYPESCRIPT
+          FULL-STACK DEVELOPER <i>|</i> ANALISTA DE SISTEMAS
         </p>
         <div className="cta mono">
           <a className="btn btn--p" href="#quien">ESCANEAR PERFIL</a>
@@ -191,28 +188,13 @@ export default function App() {
       <main className="wrap">
         <section className="intro-name">
           <h2 className="display">Darío Villanueva</h2>
-          <p className="display sub">Full-Stack Developer</p>
+          <p className="display sub">Full-Stack Developer <i>|</i> Analista de Sistemas</p>
         </section>
 
         <section id="quien">
           <Panel label="iniciando usuario..." className="panel--who">
             <div className="who">
-              <div className="who__fig">
-                <div className="who__pic"><img src={yo} alt="Darío Villanueva" /></div>
-                <div className="orbit" aria-hidden="true">
-                  <div className="ring">
-                    {ARO.map((t, i) => (
-                      <div className="chip" key={t.name} style={{ "--a": `${(360 / ARO.length) * i}deg` }}>
-                        <div className="chip__bb">
-                          <div className="chip__face">
-                            <i className={t.icon} style={t.color ? { color: t.color } : undefined} />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <div className="who__pic"><img src={yo} alt="Darío Villanueva" /></div>
               <div>
                 <p className="who__h mono">¿QUIÉN SOY?</p>
                 <ul className="rows mono">
@@ -230,29 +212,24 @@ export default function App() {
         </section>
 
         <section className="skills" id="skills">
-          <div className="skills__copy">
-            <h2 className="display">Mis skills</h2>
-            <p>
-              Trabajo con Python y Django del lado del servidor, y con React y TypeScript en la
-              interfaz. Estas son las herramientas que uso todos los días.
-            </p>
-            <a className="btn btn--p mono" href="#proyectos">VER PROYECTOS</a>
-          </div>
-          <div className="skills__groups">
-            {SKILLS.map((g) => (
-              <Panel key={g.titulo} className="panel--group tilt">
+          <h2 className="display">Mis skills</h2>
+          <p className="skills__lead">
+            Python y Django del lado del servidor, React y TypeScript en la interfaz, y las bases
+            de datos que los conectan.
+          </p>
+          <div className="bento">
+            {SKILLS.map((g, i) => (
+              <article key={g.titulo} className={`bento__cell bento__cell--${i + 1}`}>
                 <h3 className="mono">{g.titulo}</h3>
-                <div className="tiles">
+                <ul>
                   {g.items.map((t) => (
-                    <div className="tile" key={t.name}>
-                      <div className="tile__in">
-                        <i className={t.icon} style={t.color ? { color: t.color } : undefined} />
-                        <span>{t.name}</span>
-                      </div>
-                    </div>
+                    <li key={t.name}>
+                      <i className={t.icon} style={t.color ? { color: t.color } : undefined} aria-hidden="true" />
+                      <span>{t.name}</span>
+                    </li>
                   ))}
-                </div>
-              </Panel>
+                </ul>
+              </article>
             ))}
           </div>
         </section>
@@ -300,7 +277,7 @@ export default function App() {
 
       <footer className="mono">
         <span className="nav__mark">D4R10<i>_</i></span>
-        <span>DARÍO VILLANUEVA — 2026</span>
+        <span>DARÍO VILLANUEVA - 2026</span>
       </footer>
     </>
   );
