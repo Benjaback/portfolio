@@ -154,6 +154,7 @@ function Quien() {
       </figure>
 
       <div className="term">
+        <div className="term__in">
         <div className="term__bar mono">visitante@portfolio: ~</div>
         <div className="term__body mono">
           <p className="term__cmd"><span>$</span> <span className="term__type">whoami --detalle</span></p>
@@ -171,6 +172,7 @@ function Quien() {
             con foco en que se sientan rápidas y bien terminadas.
           </p>
           <p className="term__cmd term__cmd--end"><span>$</span> <i className="term__cursor" /></p>
+        </div>
         </div>
       </div>
     </div>
@@ -241,6 +243,7 @@ export default function App() {
       <Intro />
       <div className="cursor" aria-hidden="true"><span /></div>
       <div className="scan" aria-hidden="true" />
+      <Musica />
 
       <nav className="nav mono">
         <a className="nav__mark" href="#inicio">D4R10<i>_</i></a>
@@ -250,10 +253,7 @@ export default function App() {
           <a href="#proyectos">proyectos</a>
           <a href="#contacto">contacto</a>
         </div>
-        <div className="nav__end">
-          <Musica />
-          <a className="btn btn--p btn--sm" href="#contacto">CONTRATAME</a>
-        </div>
+        <a className="btn btn--p btn--sm" href="#contacto">CONTRATAME</a>
       </nav>
 
       <header className="hero" id="inicio">
