@@ -260,7 +260,7 @@ export default function App() {
           <a href="#proyectos">proyectos</a>
           <a href="#contacto">contacto</a>
         </div>
-        <a className="btn btn--p btn--sm" href="#contacto">CONTRATAME</a>
+        <a className="btn btn--p btn--sm" href="#contacto">CONTACTAME</a>
       </nav>
 
       <header className="hero" id="inicio">
